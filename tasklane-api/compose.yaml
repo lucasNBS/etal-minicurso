@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tasklane
+      POSTGRES_PASSWORD: tasklane
+      POSTGRES_DB: tasklane
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  api:
+    build: .
+    environment:
+      PORT: "${PORT:-3000}"
+      HOST: "${HOST:-0.0.0.0}"
+      DATABASE_URL: "${DATABASE_URL:-postgres://tasklane:tasklane@db:5432/tasklane}"
+      CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:5173}"
+    ports:
+      - "${PORT:-3000}:${PORT:-3000}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
