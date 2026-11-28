@@ -1,0 +1,3 @@
+include:
+  - ./tasklane-api/compose.yaml
+  - ./tasklane-client/compose.yaml
