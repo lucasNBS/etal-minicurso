@@ -7,7 +7,7 @@ import { FormField } from '../../../shared/components/FormField'
 import { Input } from '../../../shared/components/Input'
 import { Select } from '../../../shared/components/Select'
 import { Textarea } from '../../../shared/components/Textarea'
-import { PRIORITY_LABELS } from '../../board/constants'
+import { PRIORITY_LABELS } from '../constants'
 import { taskFormSchema, taskPriorities } from '../schemas/task-form'
 import type { TaskFormValues } from '../types'
 

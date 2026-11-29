@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router'
-import { DashboardPage } from '../features/board/pages/DashboardPage'
+import { DashboardPage } from '../features/task/pages/DashboardPage'
 import { TaskFormPage } from '../features/task/pages/TaskFormPage'
 import { AppLayout } from '../shared/layouts/AppLayout'
 
