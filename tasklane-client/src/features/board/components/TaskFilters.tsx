@@ -47,7 +47,7 @@ export function TaskFilters({
         onValueChange={onStatusChange}
         options={STATUS_OPTIONS}
       />
-      <Button className="col-span-full min-[36rem]:col-span-1" disabled>
+      <Button className="col-span-full min-[36rem]:col-span-1" to="/tasks/new">
         <Plus aria-hidden="true" />
         Nova tarefa
       </Button>

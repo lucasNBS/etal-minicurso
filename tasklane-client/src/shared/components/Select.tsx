@@ -1,8 +1,8 @@
 import { ChevronDown } from 'lucide-react'
-import type { ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithRef } from 'react'
 
 type SelectProps<Value extends string> = Omit<
-  ComponentPropsWithoutRef<'select'>,
+  ComponentPropsWithRef<'select'>,
   | 'children'
   | 'className'
   | 'defaultValue'
@@ -35,7 +35,7 @@ export function Select<Value extends string>({
           )
           if (option) onValueChange(option.value)
         }}
-        className="peer h-14 w-full min-w-0 cursor-pointer appearance-none rounded-[0.85rem] border border-[#dce4f4] bg-[#f8faff] pr-[2.6rem] pl-[0.65rem] text-sm shadow-[0_3px_7px_#253e7910] outline-offset-3 focus-visible:outline-2 focus-visible:outline-[#075de6] disabled:cursor-not-allowed disabled:opacity-60 min-[36rem]:pl-5 min-[36rem]:text-base supports-[appearance:base-select]:text-transparent supports-[appearance:base-select]:[appearance:base-select] forced-colors:text-[ButtonText] [&::picker-icon]:hidden [&::picker(select)]:mt-1.5 [&::picker(select)]:[appearance:base-select] [&::picker(select)]:rounded-xl [&::picker(select)]:border [&::picker(select)]:border-[#dce4f4] [&::picker(select)]:bg-[#f8faff] [&::picker(select)]:p-1.5 [&::picker(select)]:text-[#0b1230] [&::picker(select)]:shadow-lg"
+        className={`peer h-14 w-full min-w-0 cursor-pointer appearance-none rounded-[0.85rem] border border-[#dce4f4] bg-[#f8faff] pr-[2.6rem] shadow-[0_3px_7px_#253e7910] outline-offset-3 focus-visible:outline-2 focus-visible:outline-[#075de6] disabled:cursor-not-allowed disabled:opacity-60 supports-[appearance:base-select]:text-transparent supports-[appearance:base-select]:[appearance:base-select] forced-colors:text-[ButtonText] [&::picker-icon]:hidden [&::picker(select)]:mt-1.5 [&::picker(select)]:[appearance:base-select] [&::picker(select)]:rounded-xl [&::picker(select)]:border [&::picker(select)]:border-[#dce4f4] [&::picker(select)]:bg-[#f8faff] [&::picker(select)]:p-1.5 [&::picker(select)]:text-[#0b1230] [&::picker(select)]:shadow-lg pl-[0.65rem] text-sm min-[36rem]:pl-5 min-[36rem]:text-base`}
       >
         {options.map((option) => (
           <SelectOption key={option.value} {...option} />
@@ -58,7 +58,7 @@ function SelectValue({ label }: SelectValueProps) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 hidden truncate pr-[2.6rem] pl-[0.65rem] text-sm text-[#0b1230] peer-disabled:opacity-60 min-[36rem]:pl-5 min-[36rem]:text-base supports-[appearance:base-select]:block forced-colors:hidden"
+      className="pointer-events-none absolute inset-x-0 hidden truncate pr-[2.6rem] text-[#0b1230] peer-disabled:opacity-60 supports-[appearance:base-select]:block forced-colors:hidden pl-[0.65rem] text-sm min-[36rem]:pl-5 min-[36rem]:text-base"
     >
       {label}
     </span>

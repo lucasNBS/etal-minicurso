@@ -2,6 +2,7 @@ import { CalendarDays, Ellipsis } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { PRIORITY_LABELS } from '../constants'
 import type { Priority } from '../types'
+import { cn } from '../../../lib/utils'
 
 type TaskCardRootProps = {
   titleId: string
@@ -41,7 +42,10 @@ function TaskCardRoot({
 }: TaskCardRootProps) {
   return (
     <article
-      className={`group rounded-[1.15rem] border border-[#dfe7f7] bg-[#f8faff] wrap-anywhere shadow-[0_3px_8px_#253e7910] data-[completed=true]:bg-[#ebf1fc] ${className}`}
+      className={cn(
+        'group rounded-[1.15rem] border border-[#dfe7f7] bg-[#f8faff] wrap-anywhere shadow-[0_3px_8px_#253e7910] data-[completed=true]:bg-[#ebf1fc]',
+        className,
+      )}
       aria-labelledby={titleId}
       data-completed={completed}
     >
@@ -70,7 +74,10 @@ function TaskCardDescription({
 
   return (
     <p
-      className={`text-[length:clamp(1rem,1.4vw,1.18rem)] leading-[1.42] text-[#3f4d70] group-data-[completed=true]:text-[#46516c] group-data-[completed=true]:line-through ${className}`}
+      className={cn(
+        'text-[length:clamp(1rem,1.4vw,1.18rem)] leading-[1.42] text-[#3f4d70] group-data-[completed=true]:text-[#46516c] group-data-[completed=true]:line-through',
+        className,
+      )}
     >
       {description}
     </p>
