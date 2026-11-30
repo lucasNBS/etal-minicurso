@@ -3,12 +3,13 @@ import type { ReactNode } from 'react'
 import { Button } from '../../../shared/components/Button'
 import { QueryState } from '../../../shared/components/QueryState'
 import { Skeleton } from '../../../shared/components/Skeleton'
-import { getTaskError } from '../api/tasks'
+import { getTaskError, usePendingTaskActions } from '../api/tasks'
 import type { Task } from '../api/types'
 import { TaskGridCard } from './TaskGridCard'
 
 type TaskListProps = {
   items: Task[]
+  completedFilter?: boolean
   pagination: {
     page: number
     pageSize: number
@@ -30,7 +31,24 @@ type TaskListProps = {
 const taskGridClassName =
   'grid grid-cols-1 gap-x-[1.4rem] gap-y-[1.125rem] min-[36rem]:grid-cols-2 min-[64rem]:grid-cols-3'
 
-export function TaskList({ items, pagination, query }: TaskListProps) {
+export function TaskList({
+  items,
+  completedFilter,
+  pagination,
+  query,
+}: TaskListProps) {
+  const { completedById, deletedIds } = usePendingTaskActions()
+  const visibleTasks = items
+    .map((task) => {
+      const completed = completedById.get(task.id)
+      return completed === undefined ? task : { ...task, completed }
+    })
+    .filter(
+      (task) =>
+        !deletedIds.has(task.id) &&
+        (completedFilter === undefined || task.completed === completedFilter),
+    )
+
   let content: ReactNode
 
   if (query.isLoading) {
@@ -57,7 +75,7 @@ export function TaskList({ items, pagination, query }: TaskListProps) {
         isRetrying={query.isFetching}
       />
     )
-  } else if (query.isEmpty) {
+  } else if (query.isEmpty || (items.length > 0 && visibleTasks.length === 0)) {
     content = (
       <QueryState
         icon={ClipboardList}
@@ -65,11 +83,15 @@ export function TaskList({ items, pagination, query }: TaskListProps) {
         description="Altere os filtros ou crie uma nova tarefa."
       />
     )
-  } else if (items.length > 0) {
+  } else if (visibleTasks.length > 0) {
     content = (
       <section className={taskGridClassName} aria-label="Tarefas">
-        {items.map((task) => (
-          <TaskGridCard key={task.id} task={task} />
+        {visibleTasks.map((task) => (
+          <TaskGridCard
+            key={task.id}
+            task={task}
+            actionPending={completedById.has(task.id)}
+          />
         ))}
       </section>
     )
@@ -78,7 +100,7 @@ export function TaskList({ items, pagination, query }: TaskListProps) {
   return (
     <>
       {content}
-      {!query.isEmpty && !query.hasError && (
+      {!(visibleTasks.length == 0) && !query.hasError && (
         <nav
           aria-label="Paginação das tarefas"
           className="mt-6 flex flex-wrap items-center justify-center gap-3"

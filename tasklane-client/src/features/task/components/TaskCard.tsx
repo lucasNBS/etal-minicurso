@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { PRIORITY_LABELS } from '../constants'
 import type { Priority } from '../types'
 import { cn } from '../../../lib/utils'
+import { Dropdown } from '../../../shared/components/Dropdown'
 
 type TaskCardRootProps = {
   titleId?: string
@@ -109,8 +110,39 @@ function TaskCardDate({ date }: TaskCardDateProps) {
   )
 }
 
-function TaskCardOptions() {
-  return <Ellipsis className="shrink-0 text-[#576687]" aria-hidden="true" />
+type TaskCardOptionsProps = {
+  completed: boolean
+  disabled: boolean
+  onToggleCompleted: () => void
+  onDiscard: () => void
+}
+
+function TaskCardOptions({
+  completed,
+  disabled,
+  onToggleCompleted,
+  onDiscard,
+}: TaskCardOptionsProps) {
+  const actions = {
+    toggle: onToggleCompleted,
+    discard: onDiscard,
+  }
+
+  return (
+    <Dropdown<keyof typeof actions | 'edit'>
+      label="Opções da tarefa"
+      trigger={<Ellipsis aria-hidden="true" />}
+      disabled={disabled}
+      options={[
+        { value: 'toggle', label: completed ? 'Abrir' : 'Concluir' },
+        { value: 'discard', label: 'Descartar' },
+        { value: 'edit', label: 'Editar', disabled: true },
+      ]}
+      onSelect={(action) => {
+        if (action !== 'edit') actions[action]()
+      }}
+    />
+  )
 }
 
 export const TaskCard = {

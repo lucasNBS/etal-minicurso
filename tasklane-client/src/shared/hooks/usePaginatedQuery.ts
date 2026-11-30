@@ -39,14 +39,16 @@ export function usePaginatedQuery<TItem, TError, TQueryKey extends QueryKey>({
     queryOptions({ page, limit: pageSize }),
   )
   const totalPages = data?.meta.totalPages
+  const lastPage = Math.max(1, totalPages ?? page)
+  if (page > lastPage) setCurrentPage(lastPage)
+
   const canGoBack = page > 1
   const canGoForward = totalPages !== undefined && page < totalPages
 
   function setPage(value: number) {
     if (!Number.isSafeInteger(value) || value < 1) return
 
-    const lastPage = Math.max(1, totalPages ?? value)
-    setCurrentPage(Math.min(value, lastPage))
+    setCurrentPage(totalPages === undefined ? value : Math.min(value, lastPage))
   }
 
   return {

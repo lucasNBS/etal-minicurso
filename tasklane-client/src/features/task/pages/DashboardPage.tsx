@@ -15,6 +15,7 @@ export function DashboardPage() {
   const [name, setName] = useState<string>()
   const [priority, setPriority] = useState<Priority | 'all'>('all')
   const [status, setStatus] = useState<StatusFilter>('all')
+  const completedFilter = status === 'all' ? undefined : status === 'completed'
 
   const { items, pagination, query } = usePaginatedQuery({
     queryOptions: (params) =>
@@ -22,7 +23,7 @@ export function DashboardPage() {
         ...params,
         name,
         priority: priority === 'all' ? undefined : priority,
-        completed: status === 'all' ? undefined : status === 'completed',
+        completed: completedFilter,
       }),
   })
 
@@ -74,7 +75,12 @@ export function DashboardPage() {
           Nova tarefa
         </Button>
       </section>
-      <TaskList items={items} pagination={pagination} query={query} />
+      <TaskList
+        items={items}
+        completedFilter={completedFilter}
+        pagination={pagination}
+        query={query}
+      />
     </>
   )
 }

@@ -1,6 +1,7 @@
 import {
   queryOptions,
   useMutation,
+  useMutationState,
   useQueryClient,
 } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
@@ -20,7 +21,10 @@ export function getTaskError(error: unknown) {
     : undefined
 }
 
+const updateTaskKey = ['tasks', 'update'] as const
+const deleteTaskKey = ['tasks', 'delete'] as const
 const listKey = ['tasks', 'list'] as const
+
 const detailKey = (id: string) => ['tasks', 'detail', id] as const
 const taskPath = (id: string) => `/tasks/${encodeURIComponent(id)}`
 
@@ -66,14 +70,18 @@ export function useUpdateTask() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: updateTaskKey,
     mutationFn: async ({ id, input }: UpdateTaskVariables) => {
       const { data } = await api.patch<TaskResponse>(taskPath(id), input)
       return data.data
     },
-    onSuccess: async (task) => {
+    onSuccess: async (task, { input }) => {
       await queryClient.cancelQueries({ queryKey: detailKey(task.id) })
       queryClient.setQueryData(detailKey(task.id), task)
-      void queryClient.invalidateQueries({ queryKey: listKey })
+      if (input.completed !== undefined) {
+        queryClient.removeQueries({ queryKey: listKey, type: 'inactive' })
+      }
+      await queryClient.invalidateQueries({ queryKey: listKey })
     },
   })
 }
@@ -82,12 +90,31 @@ export function useDeleteTask() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: deleteTaskKey,
     mutationFn: async (id: string) => {
       await api.delete(taskPath(id))
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: detailKey(id) })
-      void queryClient.invalidateQueries({ queryKey: listKey })
+      return queryClient.invalidateQueries({ queryKey: listKey })
     },
   })
+}
+
+export function usePendingTaskActions() {
+  const updates = useMutationState({
+    filters: { mutationKey: updateTaskKey, exact: true, status: 'pending' },
+    select: (mutation) => mutation.state.variables as UpdateTaskVariables,
+  })
+  const deletions = useMutationState({
+    filters: { mutationKey: deleteTaskKey, exact: true, status: 'pending' },
+    select: (mutation) => mutation.state.variables as string,
+  })
+
+  return {
+    completedById: new Map(
+      updates.map(({ id, input }) => [id, input.completed] as const),
+    ),
+    deletedIds: new Set(deletions),
+  }
 }
