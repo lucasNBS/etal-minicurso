@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ToastProvider } from '@/shared/contexts/ToastProvider'
+import { ToastProvider } from '@/shared/contexts/toast/ToastProvider'
 import { useToast } from '@/shared/hooks/useToast'
 
 const message = 'Tarefa concluída com sucesso.'

@@ -35,7 +35,7 @@ export function DashboardPage() {
   return (
     <>
       <section
-        className="mb-7 grid grid-cols-2 gap-[0.65rem] min-[36rem]:mb-11 min-[36rem]:gap-5 min-[64rem]:grid-cols-[minmax(13rem,1fr)_minmax(11rem,0.45fr)_minmax(10rem,0.4fr)_auto]"
+        className="mb-7 grid grid-cols-1 gap-[0.65rem] min-[36rem]:mb-11 min-[36rem]:grid-cols-2 min-[36rem]:gap-5 min-[64rem]:grid-cols-[minmax(13rem,1fr)_minmax(11rem,0.45fr)_minmax(10rem,0.4fr)_auto]"
         aria-label="Filtros de tarefas"
       >
         <div className="col-span-full min-w-0 min-[36rem]:col-span-1">

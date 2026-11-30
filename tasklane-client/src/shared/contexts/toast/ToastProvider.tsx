@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ToastContext, type ToastInput } from '@/shared/contexts/toast-context'
+import {
+  ToastContext,
+  type ToastInput,
+} from '@/shared/contexts/toast/toast-context'
 
 const visibleLimit = 5
 const defaultDuration = 5000

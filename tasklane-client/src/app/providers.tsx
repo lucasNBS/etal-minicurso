@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { BrowserRouter } from 'react-router'
-import { ToastProvider } from '@/shared/contexts/ToastProvider'
+import { ToastProvider } from '@/shared/contexts/toast/ToastProvider'
 
 const queryClient = new QueryClient()
 

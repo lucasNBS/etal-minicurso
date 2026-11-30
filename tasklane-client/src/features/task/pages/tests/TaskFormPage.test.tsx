@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Task } from '@/features/task/api/types'
 import { TaskFormPage } from '@/features/task/pages/TaskFormPage'
 import { api } from '@/lib/api'
-import { ToastProvider } from '@/shared/contexts/ToastProvider'
+import { ToastProvider } from '@/shared/contexts/toast/ToastProvider'
 
 vi.mock('@/lib/api', () => ({
   api: { post: vi.fn() },

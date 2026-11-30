@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Task, TaskListResponse } from '@/features/task/api/types'
 import { DashboardPage } from '@/features/task/pages/DashboardPage'
 import { api } from '@/lib/api'
-import { ToastProvider } from '@/shared/contexts/ToastProvider'
+import { ToastProvider } from '@/shared/contexts/toast/ToastProvider'
 
 vi.mock('@/lib/api', () => ({
   api: { get: vi.fn(), patch: vi.fn(), delete: vi.fn() },

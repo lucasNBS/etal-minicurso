@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { ToastContext } from '@/shared/contexts/toast-context'
+import { ToastContext } from '@/shared/contexts/toast/toast-context'
 
 export function useToast() {
   const showToast = useContext(ToastContext)
