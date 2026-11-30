@@ -1,4 +1,4 @@
-import type { Priority } from './types'
+import type { Priority } from '@/features/task/types'
 
 export const PRIORITY_LABELS: Record<Priority, string> = {
   high: 'Alta',

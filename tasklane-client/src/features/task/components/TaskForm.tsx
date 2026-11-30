@@ -1,19 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
-import { Button } from '../../../shared/components/Button'
-import { DatePicker } from '../../../shared/components/DatePicker'
-import { FormField } from '../../../shared/components/FormField'
-import { Input } from '../../../shared/components/Input'
-import { Select } from '../../../shared/components/Select'
-import { Textarea } from '../../../shared/components/Textarea'
-import { PRIORITY_LABELS } from '../constants'
+import { Button } from '@/shared/components/Button'
+import { DatePicker } from '@/shared/components/DatePicker'
+import { FormField } from '@/shared/components/FormField'
+import { Input } from '@/shared/components/Input'
+import { Select } from '@/shared/components/Select'
+import { Textarea } from '@/shared/components/Textarea'
+import { PRIORITY_LABELS } from '@/features/task/constants'
 import {
   createTaskFormSchema,
   taskFormSchema,
   taskPriorities,
-} from '../schemas/task-form'
-import type { TaskFormValues } from '../types'
+} from '@/features/task/schemas/task-form'
+import type { TaskFormValues } from '@/features/task/types'
 
 const priorityOptions = taskPriorities.map((value) => ({
   value,

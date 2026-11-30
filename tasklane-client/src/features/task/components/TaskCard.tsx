@@ -1,9 +1,9 @@
 import { CalendarDays, Ellipsis } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { PRIORITY_LABELS } from '../constants'
-import type { Priority } from '../types'
-import { cn } from '../../../lib/utils'
-import { Dropdown } from '../../../shared/components/Dropdown'
+import { PRIORITY_LABELS } from '@/features/task/constants'
+import type { Priority } from '@/features/task/types'
+import { cn } from '@/lib/utils'
+import { Dropdown } from '@/shared/components/Dropdown'
 
 type TaskCardRootProps = {
   titleId?: string

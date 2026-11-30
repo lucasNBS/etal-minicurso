@@ -1,16 +1,13 @@
 import type { ReactNode } from 'react'
 
-export function FormField({
-  id,
-  label,
-  error,
-  children,
-}: {
+type FormFieldProps = {
   id: string
   label: string
   error?: string
   children: ReactNode
-}) {
+}
+
+export function FormField({ id, label, error, children }: FormFieldProps) {
   return (
     <div className="grid min-w-0 content-start gap-2.5">
       <label htmlFor={id} className="font-bold">

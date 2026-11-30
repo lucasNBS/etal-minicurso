@@ -1,11 +1,11 @@
 import { ArrowLeft, ArrowRight, CircleAlert, ClipboardList } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Button } from '../../../shared/components/Button'
-import { QueryState } from '../../../shared/components/QueryState'
-import { Skeleton } from '../../../shared/components/Skeleton'
-import { getTaskError, usePendingTaskActions } from '../api/tasks'
-import type { Task } from '../api/types'
-import { TaskGridCard } from './TaskGridCard'
+import { Button } from '@/shared/components/Button'
+import { QueryState } from '@/shared/components/QueryState'
+import { Skeleton } from '@/shared/components/Skeleton'
+import { getTaskError, usePendingTaskActions } from '@/features/task/api/tasks'
+import type { Task } from '@/features/task/api/types'
+import { TaskGridCard } from '@/features/task/components/TaskGridCard'
 
 type TaskListProps = {
   items: Task[]

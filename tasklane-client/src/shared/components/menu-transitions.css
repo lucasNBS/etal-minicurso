@@ -1,0 +1,44 @@
+@media (prefers-reduced-motion: no-preference) {
+  .dropdown-panel {
+    transition:
+      opacity 140ms ease,
+      transform 140ms ease,
+      display 140ms allow-discrete;
+  }
+
+  .dropdown-panel[hidden] {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+
+  @starting-style {
+    .dropdown-panel:not([hidden]) {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    .select-control::picker(select) {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+      transition:
+        opacity 140ms ease,
+        transform 140ms ease,
+        display 140ms allow-discrete,
+        overlay 140ms allow-discrete;
+    }
+
+    .select-control:open::picker(select) {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @starting-style {
+      .select-control:open::picker(select) {
+        opacity: 0;
+        transform: translateY(-0.25rem);
+      }
+    }
+  }
+}

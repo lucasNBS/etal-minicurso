@@ -1,14 +1,14 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Button } from '../../../shared/components/Button'
-import { Select } from '../../../shared/components/Select'
-import { useDebouncedCallback } from '../../../shared/hooks/useDebouncedCallback'
-import { usePaginatedQuery } from '../../../shared/hooks/usePaginatedQuery'
-import { taskListOptions } from '../api/tasks'
-import { SearchInput } from '../components/SearchInput'
-import { TaskList } from '../components/TaskList'
-import { PRIORITY_OPTIONS, STATUS_OPTIONS } from '../constants'
-import type { Priority, StatusFilter } from '../types'
+import { Button } from '@/shared/components/Button'
+import { Select } from '@/shared/components/Select'
+import { useDebouncedCallback } from '@/shared/hooks/useDebouncedCallback'
+import { usePaginatedQuery } from '@/shared/hooks/usePaginatedQuery'
+import { taskListOptions } from '@/features/task/api/tasks'
+import { SearchInput } from '@/features/task/components/SearchInput'
+import { TaskList } from '@/features/task/components/TaskList'
+import { PRIORITY_OPTIONS, STATUS_OPTIONS } from '@/features/task/constants'
+import type { Priority, StatusFilter } from '@/features/task/types'
 
 export function DashboardPage() {
   const [searchName, setSearchName] = useState('')

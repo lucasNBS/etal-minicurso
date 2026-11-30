@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router'
-import { useToast } from '../../../shared/hooks/useToast'
-import { getTaskError, useCreateTask } from '../api/tasks'
-import { TaskForm } from '../components/TaskForm'
-import type { TaskFormValues } from '../types'
+import { useToast } from '@/shared/hooks/useToast'
+import { getTaskError, useCreateTask } from '@/features/task/api/tasks'
+import { TaskForm } from '@/features/task/components/TaskForm'
+import type { TaskFormValues } from '@/features/task/types'
 
 const defaultValues: TaskFormValues = {
   name: '',

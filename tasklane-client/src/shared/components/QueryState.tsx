@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { Button } from './Button'
+import { Button } from '@/shared/components/Button'
 
 type QueryStateProps = {
   icon: LucideIcon

@@ -64,7 +64,7 @@ export function Dropdown<Value extends string>({
         aria-expanded={open}
         aria-controls={id}
         disabled={disabled}
-        className="grid size-10 cursor-pointer place-items-center rounded-lg text-[#576687] hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-[#075de6] disabled:cursor-not-allowed disabled:opacity-60"
+        className="grid size-10 cursor-pointer place-items-center rounded-lg text-[#576687] motion-safe:transition-colors enabled:hover:bg-blue-100 aria-expanded:bg-blue-100 focus-visible:outline-2 focus-visible:outline-[#075de6] disabled:cursor-not-allowed disabled:opacity-60"
         onClick={() => setOpen((current) => !current)}
       >
         {trigger}
@@ -72,7 +72,8 @@ export function Dropdown<Value extends string>({
       <ul
         id={id}
         hidden={!open}
-        className="absolute end-0 top-full z-10 mt-1 min-w-36 rounded-xl border border-[#dce4f4] bg-[#f8faff] p-1.5 shadow-lg"
+        inert={!open}
+        className="dropdown-panel absolute end-0 top-full z-10 mt-1 min-w-36 rounded-xl border border-[#dce4f4] bg-[#f8faff] p-1.5 shadow-lg"
       >
         {options.map((option) => (
           <DropdownOption
@@ -95,18 +96,22 @@ type DropdownOptionData<Value extends string> = {
   disabled?: boolean
 }
 
+type DropdownOptionProps<Value extends string> = DropdownOptionData<Value> & {
+  onSelect: (value: Value) => void
+}
+
 function DropdownOption<Value extends string>({
   value,
   label,
   disabled,
   onSelect,
-}: DropdownOptionData<Value> & { onSelect: (value: Value) => void }) {
+}: DropdownOptionProps<Value>) {
   return (
     <li>
       <button
         type="button"
         disabled={disabled}
-        className="w-full cursor-pointer rounded-lg px-3 py-2 text-start text-sm hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-[#075de6] disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full cursor-pointer rounded-lg px-3 py-2 text-start text-sm motion-safe:transition-colors enabled:hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-[#075de6] disabled:cursor-not-allowed disabled:opacity-50"
         onClick={() => onSelect(value)}
       >
         {label}

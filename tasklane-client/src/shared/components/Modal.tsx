@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { ComponentPropsWithRef, ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/utils'
+import { cn } from '@/lib/utils'
 
 type ModalRootProps = Omit<
   ComponentPropsWithoutRef<'dialog'>,
@@ -73,23 +73,33 @@ function ModalRoot({
   )
 }
 
-function ModalHeader({ className, ...props }: ComponentPropsWithRef<'header'>) {
+type ModalHeaderProps = ComponentPropsWithRef<'header'>
+
+function ModalHeader({ className, ...props }: ModalHeaderProps) {
   return <header {...props} className={cn('grid gap-1.5', className)} />
 }
 
-function ModalTitle({ className, ...props }: ComponentPropsWithRef<'h2'>) {
+type ModalTitleProps = ComponentPropsWithRef<'h2'>
+
+function ModalTitle({ className, ...props }: ModalTitleProps) {
   return <h2 {...props} className={cn('text-xl font-bold', className)} />
 }
 
-function ModalDescription({ className, ...props }: ComponentPropsWithRef<'p'>) {
+type ModalDescriptionProps = ComponentPropsWithRef<'p'>
+
+function ModalDescription({ className, ...props }: ModalDescriptionProps) {
   return <p {...props} className={cn('text-sm text-[#3f4d70]', className)} />
 }
 
-function ModalBody({ className, ...props }: ComponentPropsWithRef<'div'>) {
+type ModalBodyProps = ComponentPropsWithRef<'div'>
+
+function ModalBody({ className, ...props }: ModalBodyProps) {
   return <div {...props} className={cn('min-w-0', className)} />
 }
 
-function ModalFooter({ className, ...props }: ComponentPropsWithRef<'footer'>) {
+type ModalFooterProps = ComponentPropsWithRef<'footer'>
+
+function ModalFooter({ className, ...props }: ModalFooterProps) {
   return (
     <footer
       {...props}
@@ -98,17 +108,19 @@ function ModalFooter({ className, ...props }: ComponentPropsWithRef<'footer'>) {
   )
 }
 
+type ModalCloseProps = Omit<ComponentPropsWithRef<'button'>, 'type'>
+
 function ModalClose({
   children = 'Fechar',
   className,
   ...props
-}: Omit<ComponentPropsWithRef<'button'>, 'type'>) {
+}: ModalCloseProps) {
   return (
     <button
       {...props}
       type="button"
       className={cn(
-        'min-h-11 rounded-lg border border-[#cdd5e5] px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#075de6] disabled:opacity-60',
+        'min-h-11 cursor-pointer rounded-lg border border-[#cdd5e5] px-4 font-semibold motion-safe:transition-colors enabled:hover:bg-blue-100 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#075de6] disabled:opacity-60',
         className,
       )}
     >

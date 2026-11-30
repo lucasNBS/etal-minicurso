@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import { api } from '../../../lib/api'
+import { api } from '@/lib/api'
 import type {
   CreateTaskInput,
   TaskErrorResponse,
@@ -13,7 +13,7 @@ import type {
   TaskListResponse,
   TaskResponse,
   UpdateTaskVariables,
-} from './types'
+} from '@/features/task/api/types'
 
 export function getTaskError(error: unknown) {
   return isAxiosError<TaskErrorResponse>(error)

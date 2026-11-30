@@ -1,19 +1,22 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Button } from '../../../shared/components/Button'
-import { Modal } from '../../../shared/components/Modal'
-import { useToast } from '../../../shared/hooks/useToast'
-import { getTaskError, useDeleteTask, useUpdateTask } from '../api/tasks'
-import type { Task } from '../api/types'
-import { TaskCard } from './TaskCard'
+import { Button } from '@/shared/components/Button'
+import { Modal } from '@/shared/components/Modal'
+import { useToast } from '@/shared/hooks/useToast'
+import {
+  getTaskError,
+  useDeleteTask,
+  useUpdateTask,
+} from '@/features/task/api/tasks'
+import type { Task } from '@/features/task/api/types'
+import { TaskCard } from '@/features/task/components/TaskCard'
 
-export function TaskGridCard({
-  task,
-  actionPending,
-}: {
+type TaskGridCardProps = {
   task: Task
   actionPending: boolean
-}) {
+}
+
+export function TaskGridCard({ task, actionPending }: TaskGridCardProps) {
   const navigate = useNavigate()
   const titleId = `task-${task.id}-title`
   const discardTitleId = `task-${task.id}-discard-title`
@@ -110,7 +113,7 @@ export function TaskGridCard({
             Cancelar
           </Modal.Close>
           <Button
-            className="min-h-11 bg-red-700 hover:bg-red-800"
+            className="min-h-11 bg-red-700 not-disabled:hover:bg-red-800"
             onClick={() => void discard()}
           >
             Confirmar descarte

@@ -2,13 +2,17 @@ import { useQuery } from '@tanstack/react-query'
 import { CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { QueryState } from '../../../shared/components/QueryState'
-import { Skeleton } from '../../../shared/components/Skeleton'
-import { useToast } from '../../../shared/hooks/useToast'
-import { getTaskError, taskDetailOptions, useUpdateTask } from '../api/tasks'
-import type { Task } from '../api/types'
-import { TaskForm } from '../components/TaskForm'
-import type { TaskFormValues } from '../types'
+import { QueryState } from '@/shared/components/QueryState'
+import { Skeleton } from '@/shared/components/Skeleton'
+import { useToast } from '@/shared/hooks/useToast'
+import {
+  getTaskError,
+  taskDetailOptions,
+  useUpdateTask,
+} from '@/features/task/api/tasks'
+import type { Task } from '@/features/task/api/types'
+import { TaskForm } from '@/features/task/components/TaskForm'
+import type { TaskFormValues } from '@/features/task/types'
 
 export function EditTaskPage() {
   const { id = '' } = useParams()
@@ -58,7 +62,11 @@ export function EditTaskPage() {
   )
 }
 
-function EditTaskForm({ task }: { task: Task }) {
+type EditTaskFormProps = {
+  task: Task
+}
+
+function EditTaskForm({ task }: EditTaskFormProps) {
   const navigate = useNavigate()
   const updateTask = useUpdateTask()
   const { showToast } = useToast()

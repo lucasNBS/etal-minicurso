@@ -8,16 +8,16 @@ import {
 import { expect, test, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
-import { ToastProvider } from './shared/contexts/ToastProvider'
-import { App } from './app/App'
-import { AppProviders } from './app/providers'
+import { ToastProvider } from '@/shared/contexts/ToastProvider'
+import { App } from '@/app/App'
+import { AppProviders } from '@/app/providers'
 import type {
   TaskFilters,
   TaskListResponse,
   UpdateTaskInput,
-} from './features/task/api/types'
-import { taskFormSchema } from './features/task/schemas/task-form'
-import { api } from './lib/api'
+} from '@/features/task/api/types'
+import { taskFormSchema } from '@/features/task/schemas/task-form'
+import { api } from '@/lib/api'
 
 test('exibe o quadro e volta à primeira página ao filtrar tarefas pendentes', async () => {
   const firstPage: TaskListResponse = {

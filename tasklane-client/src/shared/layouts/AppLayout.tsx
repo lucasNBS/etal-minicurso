@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import { DashboardHeader } from '../../app/components/DashboardHeader'
+import { DashboardHeader } from '@/app/components/DashboardHeader'
 
 export function AppLayout() {
   return (

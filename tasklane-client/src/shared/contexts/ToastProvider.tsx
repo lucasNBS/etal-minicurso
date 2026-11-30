@@ -1,14 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react'
-import { cn } from '../../lib/utils'
-import { ToastContext, type ToastInput } from './toast-context'
+import { cn } from '@/lib/utils'
+import { ToastContext, type ToastInput } from '@/shared/contexts/toast-context'
 
 const visibleLimit = 5
 const defaultDuration = 5000
 const exitDuration = 200
 
 type ToastData = ToastInput & { id: number }
+
+type ToastProviderProps = {
+  children: ReactNode
+}
+
+type ToastProps = {
+  toast: ToastData
+  onRemove: (id: number) => void
+}
 
 const variants = {
   success: {
@@ -22,7 +31,7 @@ const variants = {
   error: { icon: CircleAlert, style: 'border-red-200 bg-red-50 text-red-900' },
 }
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+export function ToastProvider({ children }: ToastProviderProps) {
   const [queue, setQueue] = useState<ToastData[]>([])
   const nextId = useRef(0)
 
@@ -53,10 +62,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 function Toast({
   toast: { id, message, variant, duration = defaultDuration },
   onRemove,
-}: {
-  toast: ToastData
-  onRemove: (id: number) => void
-}) {
+}: ToastProps) {
   const [exiting, setExiting] = useState(false)
   const { icon: Icon, style } = variants[variant]
 

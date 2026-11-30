@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { Input } from '../../../shared/components/Input'
+import { Input } from '@/shared/components/Input'
 
 type SearchInputProps = {
   label: string
