@@ -24,7 +24,7 @@ const listKey = ['tasks', 'list'] as const
 const detailKey = (id: string) => ['tasks', 'detail', id] as const
 const taskPath = (id: string) => `/tasks/${encodeURIComponent(id)}`
 
-export function useListTasks(filters: TaskFilters) {
+export function taskListOptions(filters: TaskFilters) {
   return queryOptions({
     queryKey: [...listKey, filters],
     queryFn: async ({ signal }) => {
@@ -37,7 +37,7 @@ export function useListTasks(filters: TaskFilters) {
   })
 }
 
-export function useDetailTask(id: string) {
+export function taskDetailOptions(id: string) {
   return queryOptions({
     queryKey: detailKey(id),
     queryFn: async ({ signal }) => {

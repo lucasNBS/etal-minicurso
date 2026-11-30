@@ -1,0 +1,108 @@
+import { ArrowLeft, ArrowRight, CircleAlert, ClipboardList } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Button } from '../../../shared/components/Button'
+import { QueryState } from '../../../shared/components/QueryState'
+import { Skeleton } from '../../../shared/components/Skeleton'
+import { getTaskError } from '../api/tasks'
+import type { Task } from '../api/types'
+import { TaskGridCard } from './TaskGridCard'
+
+type TaskListProps = {
+  items: Task[]
+  pagination: {
+    page: number
+    pageSize: number
+    canGoBack: boolean
+    canGoForward: boolean
+    previousPage: () => void
+    nextPage: () => void
+  }
+  query: {
+    isLoading: boolean
+    hasError: boolean
+    isEmpty: boolean
+    isFetching: boolean
+    error: unknown
+    refetch: () => void
+  }
+}
+
+const taskGridClassName =
+  'grid grid-cols-1 gap-x-[1.4rem] gap-y-[1.125rem] min-[36rem]:grid-cols-2 min-[64rem]:grid-cols-3'
+
+export function TaskList({ items, pagination, query }: TaskListProps) {
+  let content: ReactNode
+
+  if (query.isLoading) {
+    content = (
+      <div role="status">
+        <span className="sr-only">Carregando tarefas…</span>
+        <div aria-hidden="true" className={taskGridClassName}>
+          {Array.from({ length: pagination.pageSize }, (_, index) => (
+            <Skeleton className="w-full h-60" key={index} />
+          ))}
+        </div>
+      </div>
+    )
+  } else if (query.hasError) {
+    content = (
+      <QueryState
+        icon={CircleAlert}
+        title="Não foi possível carregar as tarefas."
+        description={
+          getTaskError(query.error)?.message ??
+          'Tente carregar a lista novamente.'
+        }
+        onRetry={() => void query.refetch()}
+        isRetrying={query.isFetching}
+      />
+    )
+  } else if (query.isEmpty) {
+    content = (
+      <QueryState
+        icon={ClipboardList}
+        title="Nenhuma tarefa encontrada."
+        description="Altere os filtros ou crie uma nova tarefa."
+      />
+    )
+  } else if (items.length > 0) {
+    content = (
+      <section className={taskGridClassName} aria-label="Tarefas">
+        {items.map((task) => (
+          <TaskGridCard key={task.id} task={task} />
+        ))}
+      </section>
+    )
+  }
+
+  return (
+    <>
+      {content}
+      {!query.isEmpty && !query.hasError && (
+        <nav
+          aria-label="Paginação das tarefas"
+          className="mt-6 flex flex-wrap items-center justify-center gap-3"
+        >
+          <Button
+            aria-label="Anterior"
+            variant="secondary"
+            className="size-11 min-h-0 p-0"
+            disabled={!pagination.canGoBack}
+            onClick={pagination.previousPage}
+          >
+            <ArrowLeft aria-hidden="true" className="size-5" />
+          </Button>
+          <Button
+            aria-label="Próxima"
+            variant="secondary"
+            className="size-11 min-h-0 p-0"
+            disabled={!pagination.canGoForward}
+            onClick={pagination.nextPage}
+          >
+            <ArrowRight aria-hidden="true" className="size-5" />
+          </Button>
+        </nav>
+      )}
+    </>
+  )
+}

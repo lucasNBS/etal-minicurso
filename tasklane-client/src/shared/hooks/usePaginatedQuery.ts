@@ -3,7 +3,7 @@ import {
   type QueryKey,
   type UseQueryOptions,
 } from '@tanstack/react-query'
-import { useState, type SetStateAction } from 'react'
+import { useState } from 'react'
 
 export type PaginationParams = {
   page: number
@@ -18,16 +18,10 @@ export type PaginatedResponse<TItem> = {
   }
 }
 
-type PaginatedQueryOptions<
-  TItem,
-  TFilters extends object,
-  TError,
-  TQueryKey extends QueryKey,
-> = {
-  initialFilters: TFilters
+type PaginatedQueryOptions<TItem, TError, TQueryKey extends QueryKey> = {
   pageSize?: number
   queryOptions: (
-    params: TFilters & PaginationParams,
+    params: PaginationParams,
   ) => UseQueryOptions<
     PaginatedResponse<TItem>,
     TError,
@@ -36,24 +30,13 @@ type PaginatedQueryOptions<
   >
 }
 
-export function usePaginatedQuery<
-  TItem,
-  TFilters extends object,
-  TError,
-  TQueryKey extends QueryKey,
->({
-  initialFilters,
+export function usePaginatedQuery<TItem, TError, TQueryKey extends QueryKey>({
   pageSize = 6,
   queryOptions,
-}: PaginatedQueryOptions<TItem, TFilters, TError, TQueryKey>) {
-  const [state, setState] = useState({
-    page: 1,
-    pageSize,
-    filters: initialFilters,
-  })
-  const { page, filters } = state
+}: PaginatedQueryOptions<TItem, TError, TQueryKey>) {
+  const [page, setCurrentPage] = useState(1)
   const { data, error, status, isFetching, isLoading, refetch } = useQuery(
-    queryOptions({ ...filters, page, limit: pageSize }),
+    queryOptions({ page, limit: pageSize }),
   )
   const totalPages = data?.meta.totalPages
   const canGoBack = page > 1
@@ -63,15 +46,7 @@ export function usePaginatedQuery<
     if (!Number.isSafeInteger(value) || value < 1) return
 
     const lastPage = Math.max(1, totalPages ?? value)
-    setState((current) => ({ ...current, page: Math.min(value, lastPage) }))
-  }
-
-  function setFilters(value: SetStateAction<TFilters>) {
-    setState((current) => ({
-      ...current,
-      page: 1,
-      filters: typeof value === 'function' ? value(current.filters) : value,
-    }))
+    setCurrentPage(Math.min(value, lastPage))
   }
 
   return {
@@ -91,11 +66,14 @@ export function usePaginatedQuery<
         if (canGoForward) setPage(page + 1)
       },
     },
-    filters: {
-      values: filters,
-      set: setFilters,
-      reset: () => setFilters(initialFilters),
+    query: {
+      status,
+      isFetching,
+      isLoading,
+      error,
+      hasError: error != null,
+      isEmpty: data?.data.length === 0,
+      refetch,
     },
-    query: { status, isFetching, isLoading, error, refetch },
   }
 }

@@ -5,7 +5,7 @@ import type { Priority } from '../types'
 import { cn } from '../../../lib/utils'
 
 type TaskCardRootProps = {
-  titleId: string
+  titleId?: string
   completed: boolean
   className: string
   children: ReactNode
@@ -17,7 +17,7 @@ type TaskCardTitleProps = {
 }
 
 type TaskCardDescriptionProps = {
-  description: string
+  description: string | null
   className?: string
 }
 
@@ -26,7 +26,7 @@ type TaskCardPriorityProps = {
 }
 
 type TaskCardDateProps = {
-  date: string
+  date: string | null
 }
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
