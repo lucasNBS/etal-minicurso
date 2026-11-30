@@ -110,7 +110,10 @@ export function TaskList({
             variant="secondary"
             className="size-11 min-h-0 p-0"
             disabled={!pagination.canGoBack}
-            onClick={pagination.previousPage}
+            onClick={() => {
+              pagination.previousPage()
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
           >
             <ArrowLeft aria-hidden="true" className="size-5" />
           </Button>
@@ -119,7 +122,10 @@ export function TaskList({
             variant="secondary"
             className="size-11 min-h-0 p-0"
             disabled={!pagination.canGoForward}
-            onClick={pagination.nextPage}
+            onClick={() => {
+              pagination.nextPage()
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
           >
             <ArrowRight aria-hidden="true" className="size-5" />
           </Button>

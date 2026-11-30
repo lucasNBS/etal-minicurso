@@ -1,16 +1,23 @@
 # TaskLane
 
-Com Docker e Docker Compose 2.20 ou superior, execute na raiz do repositório:
+TaskLane é um gerenciador de tarefas com prioridades e prazos. Você pode criar, editar, concluir, reabrir e descartar tarefas, além de buscar por título e filtrar por prioridade ou estado.
+
+## Estrutura
+
+- **Frontend** ([`tasklane-client`](tasklane-client)) usa React, TypeScript e Vite.
+- **Backend** ([`tasklane-api`](tasklane-api)) expõe uma API REST com Fastify e TypeScript. As tarefas são armazenadas no PostgreSQL com Drizzle ORM.
+
+## Como rodar localmente
+
+Com Docker e Docker Compose 2.20 ou superior, execute na raiz do repositório.
 
 ```bash
 docker compose up --build
 ```
 
-- Frontend em `http://localhost:5173`
-- API em `http://localhost:3000`
+- Frontend em [localhost:5173](http://localhost:5173)
+- API em [localhost:3000](http://localhost:3000)
 
-O PostgreSQL roda na rede interna do Compose. A API aguarda o banco, aplica as migrations e executa o seed inicial. O frontend mantém o hot reload.
+O Compose sobe o PostgreSQL, a API aplica as migrações e carrega os dados iniciais, e o Nginx serve o build de produção do frontend. Use `docker compose down` para parar os serviços e preservar os dados.
 
-Use `docker compose down` na raiz para parar os serviços e preservar os dados. O ambiente conjunto usa um volume próprio. Os dados de um ambiente iniciado separadamente em `tasklane-api/` permanecem no volume desse ambiente.
-
-Se mudar a porta da API, defina também `VITE_API_BASE_URL` com o endereço público correspondente, por exemplo `PORT=3001 VITE_API_BASE_URL=http://localhost:3001 docker compose up --build`.
+Se mudar a porta da API, defina também o endereço que o navegador usará ao compilar o frontend.
