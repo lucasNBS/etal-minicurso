@@ -115,6 +115,7 @@ type TaskCardOptionsProps = {
   disabled: boolean
   onToggleCompleted: () => void
   onDiscard: () => void
+  onEdit: () => void
 }
 
 function TaskCardOptions({
@@ -122,25 +123,25 @@ function TaskCardOptions({
   disabled,
   onToggleCompleted,
   onDiscard,
+  onEdit,
 }: TaskCardOptionsProps) {
   const actions = {
     toggle: onToggleCompleted,
     discard: onDiscard,
+    edit: onEdit,
   }
 
   return (
-    <Dropdown<keyof typeof actions | 'edit'>
+    <Dropdown<keyof typeof actions>
       label="Opções da tarefa"
       trigger={<Ellipsis aria-hidden="true" />}
       disabled={disabled}
       options={[
         { value: 'toggle', label: completed ? 'Abrir' : 'Concluir' },
         { value: 'discard', label: 'Descartar' },
-        { value: 'edit', label: 'Editar', disabled: true },
+        { value: 'edit', label: 'Editar' },
       ]}
-      onSelect={(action) => {
-        if (action !== 'edit') actions[action]()
-      }}
+      onSelect={(action) => actions[action]()}
     />
   )
 }

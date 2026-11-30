@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export const taskPriorities = ['high', 'medium', 'low'] as const
 
-export const taskFormSchema = z.object({
+const formFields = z.object({
   name: z
     .string()
     .trim()
@@ -20,3 +20,17 @@ export const taskFormSchema = z.object({
       .refine((date) => !date.startsWith('0000-'), 'Informe um ano válido.'),
   ]),
 })
+
+export function createTaskFormSchema(initialDueDate = '') {
+  return formFields.extend({
+    dueDate: formFields.shape.dueDate.refine(
+      (date) =>
+        date === '' ||
+        date === initialDueDate ||
+        date >= new Date().toLocaleDateString('sv-SE'),
+      'O prazo deve ser hoje ou uma data futura.',
+    ),
+  })
+}
+
+export const taskFormSchema = createTaskFormSchema()

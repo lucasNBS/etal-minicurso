@@ -31,6 +31,7 @@ const taskPath = (id: string) => `/tasks/${encodeURIComponent(id)}`
 export function taskListOptions(filters: TaskFilters) {
   return queryOptions({
     queryKey: [...listKey, filters],
+    staleTime: 60_000,
     queryFn: async ({ signal }) => {
       const { data } = await api.get<TaskListResponse>('/tasks', {
         params: filters,
@@ -75,12 +76,10 @@ export function useUpdateTask() {
       const { data } = await api.patch<TaskResponse>(taskPath(id), input)
       return data.data
     },
-    onSuccess: async (task, { input }) => {
+    onSuccess: async (task) => {
       await queryClient.cancelQueries({ queryKey: detailKey(task.id) })
       queryClient.setQueryData(detailKey(task.id), task)
-      if (input.completed !== undefined) {
-        queryClient.removeQueries({ queryKey: listKey, type: 'inactive' })
-      }
+      queryClient.removeQueries({ queryKey: listKey, type: 'inactive' })
       await queryClient.invalidateQueries({ queryKey: listKey })
     },
   })
@@ -113,7 +112,9 @@ export function usePendingTaskActions() {
 
   return {
     completedById: new Map(
-      updates.map(({ id, input }) => [id, input.completed] as const),
+      updates.flatMap(({ id, input }) =>
+        input.completed === undefined ? [] : [[id, input.completed] as const],
+      ),
     ),
     deletedIds: new Set(deletions),
   }

@@ -18,6 +18,7 @@ function toDateValue(date: Date) {
 }
 
 export function DatePicker({ value, onValueChange }: DatePickerProps) {
+  const today = new Date()
   const selected = value ? new Date(`${value}T12:00:00`) : undefined
 
   return (
@@ -25,15 +26,38 @@ export function DatePicker({ value, onValueChange }: DatePickerProps) {
       <DayPicker
         mode="single"
         locale={ptBR}
+        today={today}
         selected={selected}
         defaultMonth={selected}
+        modifiers={{ past: { before: today }, future: { after: today } }}
+        modifiersClassNames={{
+          past: 'text-slate-300',
+          today: 'font-bold text-blue-500',
+          future: 'text-slate-800',
+        }}
         onSelect={(date) => onValueChange(date ? toDateValue(date) : '')}
         className="text-sm [--rdp-accent-color:#075de6]! [--rdp-day-width:auto]! [--rdp-day_button-width:min(100%,2.625rem)]!"
         classNames={{
           months: cn(calendarClasses.months, 'max-w-none!'),
           month: cn(calendarClasses.month, 'w-full'),
           month_grid: cn(calendarClasses.month_grid, 'w-full table-fixed'),
-          day_button: cn(calendarClasses.day_button, 'mx-auto!'),
+          weekday: cn(calendarClasses.weekday, 'uppercase!'),
+          caption_label: cn(
+            calendarClasses.caption_label,
+            'inline-block capitalize',
+          ),
+          day_button: cn(
+            calendarClasses.day_button,
+            'mx-auto! rounded-full hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-[#075de6]',
+          ),
+          today: cn(
+            calendarClasses.today,
+            '[&>button]:bg-blue-100 [&>button]:font-bold [&>button]:text-blue-800',
+          ),
+          selected: cn(
+            calendarClasses.selected,
+            '[&>button]:bg-[#075de6]! [&>button]:text-white!',
+          ),
         }}
       />
       {selected && (

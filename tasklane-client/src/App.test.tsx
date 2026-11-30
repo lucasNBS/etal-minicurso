@@ -16,6 +16,7 @@ import type {
   TaskListResponse,
   UpdateTaskInput,
 } from './features/task/api/types'
+import { taskFormSchema } from './features/task/schemas/task-form'
 import { api } from './lib/api'
 
 test('exibe o quadro e volta à primeira página ao filtrar tarefas pendentes', async () => {
@@ -150,6 +151,182 @@ function deferredFailure() {
   return { promise, reject: rejectRequest }
 }
 
+test('valida o prazo da tarefa antes do envio', () => {
+  const values = { name: 'Preparar pauta', description: '', priority: 'medium' }
+  const result = taskFormSchema.safeParse({ ...values, dueDate: '2000-01-01' })
+  expect(result.error?.issues).toContainEqual(
+    expect.objectContaining({
+      path: ['dueDate'],
+      message: 'O prazo deve ser hoje ou uma data futura.',
+    }),
+  )
+  expect(taskFormSchema.safeParse({ ...values, dueDate: '' }).success).toBe(
+    true,
+  )
+})
+
+test('exibe os erros de campo da API e volta ao quadro ao criar a tarefa', async () => {
+  const task: TaskListResponse['data'][number] = {
+    id: '3630b938-c4b5-4109-880b-cf86bbf372ac',
+    name: 'Preparar pauta',
+    description: null,
+    priority: 'medium',
+    dueDate: null,
+    completed: false,
+    createdAt: '2026-11-29T12:00:00.000Z',
+    updatedAt: '2026-11-29T12:00:00.000Z',
+  }
+  const failedCreate = deferredFailure()
+  const post = vi
+    .spyOn(api, 'post')
+    .mockReturnValueOnce(failedCreate.promise)
+    .mockResolvedValueOnce({ data: { data: task } })
+  const get = vi.spyOn(api, 'get').mockResolvedValue({
+    data: {
+      data: [task],
+      meta: { page: 1, limit: 6, total: 1, totalPages: 1 },
+    },
+  })
+  const client = new QueryClient()
+  const app = render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={['/tasks/new']}>
+        <ToastProvider>
+          <App />
+        </ToastProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+
+  try {
+    const title = screen.getByLabelText('Título')
+    const submit = screen.getByRole('button', { name: 'Salvar' })
+    fireEvent.change(title, { target: { value: '  Preparar pauta  ' } })
+    fireEvent.click(submit)
+    expect(
+      await screen.findByRole('button', { name: 'Salvando…' }),
+    ).toBeDisabled()
+    expect(post).toHaveBeenCalledWith('/tasks', {
+      name: task.name,
+      priority: 'medium',
+      description: null,
+      dueDate: null,
+    })
+
+    failedCreate.reject(
+      Object.assign(new Error('HTTP 400'), {
+        isAxiosError: true,
+        response: {
+          data: {
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: 'Os dados enviados são inválidos.',
+              details: [
+                { field: 'description', message: 'Informe um texto válido.' },
+                {
+                  field: 'dueDate',
+                  message: 'O prazo deve ser hoje ou uma data futura.',
+                },
+              ],
+            },
+          },
+        },
+      }),
+    )
+    expect(
+      await screen.findByText('Os dados enviados são inválidos.'),
+    ).toBeVisible()
+    expect(screen.getByLabelText('Descrição')).toHaveAccessibleDescription(
+      'Informe um texto válido.',
+    )
+    expect(
+      screen.getByRole('group', { name: 'Prazo' }),
+    ).toHaveAccessibleDescription('O prazo deve ser hoje ou uma data futura.')
+    expect(title).toHaveValue('  Preparar pauta  ')
+    await waitFor(() => expect(submit).toBeEnabled())
+    fireEvent.click(submit)
+
+    expect(await screen.findByText('Tarefa criada.')).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { name: task.name }),
+    ).toBeVisible()
+    expect(post).toHaveBeenCalledTimes(2)
+  } finally {
+    app.unmount()
+    client.clear()
+    post.mockRestore()
+    get.mockRestore()
+  }
+})
+
+test('edita uma tarefa pelo dropdown e preserva o prazo vencido', async () => {
+  let task: TaskListResponse['data'][number] = {
+    id: '3630b938-c4b5-4109-880b-cf86bbf372ac',
+    name: 'Preparar pauta',
+    description: 'Reunir os tópicos',
+    priority: 'high',
+    dueDate: '2000-01-01',
+    completed: false,
+    createdAt: '2026-11-29T12:00:00.000Z',
+    updatedAt: '2026-11-29T12:00:00.000Z',
+  }
+  const path = `/tasks/${task.id}`
+  const get = vi.spyOn(api, 'get').mockImplementation(async (url) => ({
+    data:
+      url === path
+        ? { data: task }
+        : {
+            data: [task],
+            meta: { page: 1, limit: 6, total: 1, totalPages: 1 },
+          },
+  }))
+  const patch = vi
+    .spyOn(api, 'patch')
+    .mockImplementation(async (_url, input) => {
+      task = { ...task, ...(input as UpdateTaskInput) }
+      return { data: { data: task } }
+    })
+  const client = new QueryClient()
+  const app = render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <ToastProvider>
+          <App />
+        </ToastProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+
+  try {
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Opções da tarefa' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Editar' }))
+    const title = await screen.findByLabelText('Título')
+    expect(title).toHaveValue(task.name)
+    expect(screen.getByLabelText('Descrição')).toHaveValue(task.description)
+    expect(screen.getByLabelText('Prioridade')).toHaveValue('high')
+    expect(get).toHaveBeenCalledWith(path, expect.anything())
+
+    fireEvent.change(title, { target: { value: 'Revisar pauta' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Tarefa atualizada.')).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { name: 'Revisar pauta' }),
+    ).toBeVisible()
+    expect(patch).toHaveBeenCalledWith(path, {
+      name: 'Revisar pauta',
+      priority: 'high',
+      description: 'Reunir os tópicos',
+    })
+  } finally {
+    app.unmount()
+    client.clear()
+    get.mockRestore()
+    patch.mockRestore()
+  }
+})
+
 test('executa as ações do dropdown de uma tarefa', async () => {
   let task: TaskListResponse['data'][number] = {
     id: '9efe1f41-2699-4fb9-aacc-45da76392539',
@@ -233,7 +410,7 @@ test('executa as ações do dropdown de uma tarefa', async () => {
 
     await waitFor(() => expect(trigger).toBeEnabled())
     fireEvent.click(trigger)
-    expect(screen.getByRole('button', { name: 'Editar' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeEnabled()
 
     const failedDelete = deferredFailure()
     remove.mockReturnValueOnce(failedDelete.promise)
@@ -339,6 +516,14 @@ test('recarrega um filtro inativo apenas ao abri-lo após concluir uma tarefa', 
     await screen.findByText('Nenhuma tarefa encontrada.')
     fireEvent.change(filter, { target: { value: 'pending' } })
     await screen.findByRole('heading', { name: task.name })
+
+    const requestCount = get.mock.calls.length
+    fireEvent.change(filter, { target: { value: 'completed' } })
+    expect(screen.getByText('Nenhuma tarefa encontrada.')).toBeVisible()
+    fireEvent.change(filter, { target: { value: 'pending' } })
+    expect(screen.getByRole('heading', { name: task.name })).toBeVisible()
+    expect(get).toHaveBeenCalledTimes(requestCount)
+
     fireEvent.click(screen.getByRole('button', { name: 'Opções da tarefa' }))
     fireEvent.click(screen.getByRole('button', { name: 'Concluir' }))
     await screen.findByText('Tarefa concluída.')

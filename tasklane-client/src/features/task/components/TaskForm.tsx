@@ -8,7 +8,11 @@ import { Input } from '../../../shared/components/Input'
 import { Select } from '../../../shared/components/Select'
 import { Textarea } from '../../../shared/components/Textarea'
 import { PRIORITY_LABELS } from '../constants'
-import { taskFormSchema, taskPriorities } from '../schemas/task-form'
+import {
+  createTaskFormSchema,
+  taskFormSchema,
+  taskPriorities,
+} from '../schemas/task-form'
 import type { TaskFormValues } from '../types'
 
 const priorityOptions = taskPriorities.map((value) => ({
@@ -16,29 +20,45 @@ const priorityOptions = taskPriorities.map((value) => ({
   label: PRIORITY_LABELS[value],
 }))
 
-const defaultValues: TaskFormValues = {
-  name: '',
-  priority: 'medium',
-  description: '',
-  dueDate: '',
+type TaskFormProps = {
+  label: string
+  defaultValues: TaskFormValues
+  onSubmit: (
+    values: TaskFormValues,
+  ) => Promise<{ field: string; message: string }[] | void>
+  cancelTo: string
 }
 
-export function TaskForm() {
+export function TaskForm({
+  label,
+  defaultValues,
+  onSubmit,
+  cancelTo,
+}: TaskFormProps) {
   const {
     control,
     register,
     handleSubmit,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<TaskFormValues>({
-    resolver: zodResolver(taskFormSchema),
+    resolver: zodResolver(createTaskFormSchema(defaultValues.dueDate)),
     defaultValues,
   })
 
   return (
     <form
       noValidate
-      aria-label="Nova tarefa"
-      onSubmit={handleSubmit(() => {})}
+      aria-label={label}
+      aria-busy={isSubmitting}
+      onSubmit={handleSubmit(async (values) => {
+        const fieldErrors = await onSubmit(values)
+        for (const { field, message } of fieldErrors ?? []) {
+          if (Object.hasOwn(taskFormSchema.shape, field)) {
+            setError(field as keyof TaskFormValues, { type: 'server', message })
+          }
+        }
+      })}
       className="grid gap-[clamp(1.25rem,2.25vw,2rem)]"
     >
       <div className="grid gap-[clamp(1.25rem,2.25vw,2rem)] min-[40rem]:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
@@ -75,11 +95,19 @@ export function TaskForm() {
           />
         </FormField>
       </div>
-      <FormField id="task-description" label="Descrição">
+      <FormField
+        id="task-description"
+        label="Descrição"
+        error={errors.description?.message}
+      >
         <Textarea
           id="task-description"
           className="min-h-[clamp(9rem,14.3vw,13rem)]"
           placeholder="Descreva a tarefa, objetivos e detalhes relevantes..."
+          aria-invalid={Boolean(errors.description)}
+          aria-describedby={
+            errors.description ? 'task-description-error' : undefined
+          }
           {...register('description')}
         />
       </FormField>
@@ -117,14 +145,18 @@ export function TaskForm() {
       <div className="mt-[clamp(0.5rem,2vw,2rem)] flex flex-wrap justify-between gap-3">
         <Button
           variant="secondary"
-          to="/"
+          to={cancelTo}
           className="min-w-28 min-[40rem]:min-w-[13.4rem]"
         >
           Cancelar
         </Button>
-        <Button type="submit" className="min-w-28 min-[40rem]:min-w-64">
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className="min-w-28 min-[40rem]:min-w-64"
+        >
           <Check aria-hidden="true" className="size-5" />
-          Salvar
+          {isSubmitting ? 'Salvando…' : 'Salvar'}
         </Button>
       </div>
     </form>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { Button } from '../../../shared/components/Button'
 import { Modal } from '../../../shared/components/Modal'
 import { useToast } from '../../../shared/hooks/useToast'
@@ -13,6 +14,7 @@ export function TaskGridCard({
   task: Task
   actionPending: boolean
 }) {
+  const navigate = useNavigate()
   const titleId = `task-${task.id}-title`
   const discardTitleId = `task-${task.id}-discard-title`
   const discardDescriptionId = `task-${task.id}-discard-description`
@@ -74,6 +76,9 @@ export function TaskGridCard({
           }
           onToggleCompleted={() => void toggleCompleted()}
           onDiscard={() => setDiscardOpen(true)}
+          onEdit={() =>
+            void navigate(`/tasks/${encodeURIComponent(task.id)}/edit`)
+          }
         />
       </div>
       <TaskCard.Description
