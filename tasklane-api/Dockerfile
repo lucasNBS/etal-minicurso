@@ -13,6 +13,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json ./
 COPY drizzle ./drizzle
+RUN install -d -o node -g node /app/data
 USER node
 EXPOSE 3000
 CMD ["node", "dist/server.js"]

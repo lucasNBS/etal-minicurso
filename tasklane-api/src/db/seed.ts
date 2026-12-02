@@ -67,5 +67,5 @@ export async function seedDatabase(db: Database) {
         { name: 'Compartilhar os exemplos do minicurso', priority: 'low', completed: false, dueDate: dueDate(9) },
       ]);
     }
-  });
+  }, { behavior: 'immediate' });
 }

@@ -28,9 +28,9 @@ export function handleError(error: FastifyError, request: FastifyRequest, reply:
     });
   }
 
-  const cause = error.cause;
-  const code = cause && typeof cause === 'object' && 'code' in cause ? cause.code : error.code;
-  if (code === '23505') {
+  const cause = error.cause ?? error;
+  const sqliteCode = typeof cause === 'object' && 'errcode' in cause ? cause.errcode : undefined;
+  if (sqliteCode === 1555 || sqliteCode === 2067) {
     request.log.warn({ err: error }, 'Conflito de integridade');
     return reply.code(409).send({
       error: { code: 'CONFLICT', message: 'A operação gerou um conflito de dados.' },

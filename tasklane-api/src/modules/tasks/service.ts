@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, sql } from 'drizzle-orm';
+import { and, count, desc, eq, sql } from 'drizzle-orm';
 import type { Database } from '../../db/client.js';
 import { tasks } from '../../db/schema.js';
 import { TaskNotFoundError } from '../../errors/handler.js';
@@ -6,19 +6,40 @@ import type { CreateTask, ListQuery, UpdateTask } from './schemas.js';
 
 export async function listTasks(db: Database, { page, limit, name, priority, completed }: ListQuery) {
   const where = and(
-    name ? ilike(tasks.name, `%${name.replace(/[\\%_]/g, '\\$&')}%`) : undefined,
+    name ? sql`task_name_contains(${tasks.name}, ${name}) = 1` : undefined,
     priority === undefined ? undefined : eq(tasks.priority, priority),
     completed === undefined ? undefined : eq(tasks.completed, completed),
   );
 
-  return db.transaction(async (tx) => {
-    const total = await tx.$count(tasks, where);
-    const offset = (page - 1) * limit;
-    const data = offset >= total ? [] : await tx.select().from(tasks).where(where)
-      .orderBy(desc(tasks.createdAt), desc(tasks.id)).limit(limit).offset(offset);
+  const offset = (page - 1) * limit;
+  const totals = db.$with('totals').as(
+    db.select({ total: count().as('total') }).from(tasks).where(where),
+  );
+  const taskPage = db.$with('task_page').as(
+    db.select().from(tasks).where(where)
+      .orderBy(desc(tasks.createdAt), desc(tasks.id)).limit(limit)
+      .offset(Number.isSafeInteger(offset) ? offset : Number.MAX_SAFE_INTEGER),
+  );
+  const rows = await db.with(totals, taskPage)
+    .select({
+      total: totals.total,
+      task: {
+        id: taskPage.id,
+        name: taskPage.name,
+        description: taskPage.description,
+        priority: taskPage.priority,
+        completed: taskPage.completed,
+        dueDate: taskPage.dueDate,
+        createdAt: taskPage.createdAt,
+        updatedAt: taskPage.updatedAt,
+      },
+    })
+    .from(totals).leftJoin(taskPage, sql`true`)
+    .orderBy(desc(taskPage.createdAt), desc(taskPage.id));
 
-    return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } };
-  }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
+  const total = rows[0].total;
+  const data = rows.flatMap(({ task }) => task ? [task] : []);
+  return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } };
 }
 
 export async function getTask(db: Database, id: string) {
@@ -34,7 +55,7 @@ export async function createTask(db: Database, values: CreateTask) {
 
 export async function updateTask(db: Database, id: string, values: UpdateTask) {
   const [task] = await db.update(tasks)
-    .set({ ...values, updatedAt: sql`clock_timestamp()` })
+    .set(values)
     .where(eq(tasks.id, id)).returning();
   if (!task) throw new TaskNotFoundError();
   return task;

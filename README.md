@@ -10,6 +10,7 @@ TaskLane é um gerenciador de tarefas com prioridades e prazos. Você pode criar
 ## Pré-requisitos
 
 - Git
+- Node
 - Docker e Docker Compose
 
 ## Instalação e Execução
@@ -17,6 +18,17 @@ TaskLane é um gerenciador de tarefas com prioridades e prazos. Você pode criar
 ```bash
 git clone https://github.com/lucasNBS/etal-minicurso.git
 cd etal-minicurso
+
+# Rodando sem docker
+cd tasklane-api
+npm ci
+npm run dev
+
+cd tasklane-api
+npm ci
+npm run dev
+
+# Rodando com docker
 docker compose up --build
 ```
 
